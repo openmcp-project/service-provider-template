@@ -5,8 +5,8 @@ go 1.27.3
 require (
 	github.com/openmcp-project/controller-utils v0.35.0
 	github.com/openmcp-project/opencontrolplane-runtime v1.4.2
-	github.com/openmcp-project/openmcp-operator/api v1.4.5
-	github.com/openmcp-project/openmcp-operator/lib v1.4.5
+	github.com/openmcp-project/openmcp-operator/api v1.4.6
+	github.com/openmcp-project/openmcp-operator/lib v1.4.6
 	github.com/openmcp-project/openmcp-testing v1.4.2
 	github.com/spf13/cobra v1.10.2
 	k8s.io/api v0.37.3
