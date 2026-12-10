@@ -4,7 +4,7 @@ go 1.27.3
 
 require (
 	github.com/openmcp-project/controller-utils v0.35.0
-	github.com/openmcp-project/opencontrolplane-runtime v1.4.2
+	github.com/openmcp-project/opencontrolplane-runtime v1.4.3-0.20261122031200-5f16281a9333
 	github.com/openmcp-project/openmcp-operator/api v1.4.6
 	github.com/openmcp-project/openmcp-operator/lib v1.4.6
 	github.com/openmcp-project/openmcp-testing v1.4.2
