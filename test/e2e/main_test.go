@@ -13,11 +13,20 @@ import (
 	"sigs.k8s.io/e2e-framework/pkg/env"
 	"sigs.k8s.io/e2e-framework/pkg/envconf"
 
+	"github.com/openmcp-project/openmcp-testing/pkg/discovery"
 	"github.com/openmcp-project/openmcp-testing/pkg/platformservices"
 	"github.com/openmcp-project/openmcp-testing/pkg/providers"
 	"github.com/openmcp-project/openmcp-testing/pkg/setup"
 	"github.com/openmcp-project/openmcp-testing/pkg/setup/extensions"
 	"github.com/openmcp-project/openmcp-testing/pkg/setup/extensions/fluxcd"
+
+	// opencontrolplane-gen:replace github.com/openmcp-project/service-provider-template=MODULE
+	apiv1alpha1 "github.com/openmcp-project/service-provider-template/api/v1alpha1"
+)
+
+const (
+	sampleVersion  = "v1.0.0"
+	sampleChartURL = "ghcr.io/openmcp-project/charts/sample:1.0.0"
 )
 
 var testenv env.Environment
@@ -51,6 +60,21 @@ func TestMain(m *testing.M) {
 			},
 		},
 		// opencontrolplane-gen:fi
+		Discovery: []discovery.DiscoverySetup{
+			{
+				// opencontrolplane-gen:replace foo=PROVIDER_NAME
+				Provider: "foo",
+				Discoveries: map[string]discovery.DiscoveryEntry{
+					// opencontrolplane-gen:replace Foo=KIND
+					apiv1alpha1.DiscoveryIDFoo: {
+						Components: []discovery.ComponentInput{{
+							Version:        sampleVersion,
+							ChartAccessURL: sampleChartURL,
+						}},
+					},
+				},
+			},
+		},
 		ServiceProviders: []providers.ServiceProviderSetup{
 			{
 				// opencontrolplane-gen:replace foo=PROVIDER_NAME

@@ -40,6 +40,10 @@ type FooSpec struct {
 	// +optional
 	// opencontrolplane-gen:replace Foo=KIND
 	Foo *string `json:"foo,omitempty"`
+
+	// Version is the version to install. It must be one of the versions discovered from the base component.
+	// +required
+	Version string `json:"version"`
 }
 
 // opencontrolplane-gen:replace Foo=KIND

@@ -14,13 +14,23 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
+//go:generate opencontrolplane-gen
 package v1alpha1
 
 import (
 	"time"
 
+	discoveryapi "github.com/openmcp-project/extensibility-utils/pkg/discovery/api"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
+)
+
+const (
+	defaultBaseComponent = "releasechannel"
+	// opencontrolplane-gen:replace Foo=KIND
+	// DiscoveryIDFoo is the discovery ID of Foo.
+	// opencontrolplane-gen:replace Foo=KIND foo=KIND_LOWER
+	DiscoveryIDFoo = "foo"
 )
 
 // EDIT THIS FILE!  THIS IS SCAFFOLDING FOR YOU TO OWN!
@@ -38,6 +48,16 @@ type ProviderConfigSpec struct {
 	// +kubebuilder:default:="1m"
 	// +kubebuilder:validation:Format=duration
 	PollInterval *metav1.Duration `json:"pollInterval,omitempty"`
+
+	// BaseComponent is the name of the base component which aggregates the discoverable versions. Defaults to releasechannel.
+	// +optional
+	BaseComponent string `json:"releasechannel,omitempty"`
+
+	// opencontrolplane-gen:replace Foo=KIND
+	// Foo configures how the components, resources and selectable versions of Foo are resolved.
+	// +optional
+	// opencontrolplane-gen:replace Foo=KIND foo=KIND_LOWER
+	Foo discoveryapi.DiscoveryConfig `json:"foo,omitempty"`
 }
 
 // ProviderConfigStatus defines the observed state of ProviderConfig.
@@ -104,4 +124,20 @@ func init() {
 func (o *ProviderConfig) PollInterval() time.Duration {
 	// TODO pollInterval has to be required
 	return o.Spec.PollInterval.Duration
+}
+
+// BaseComponentName returns the base component name.
+func (o *ProviderConfig) BaseComponentName() string {
+	if o.Spec.BaseComponent != "" {
+		return o.Spec.BaseComponent
+	}
+	return defaultBaseComponent
+}
+
+// DiscoveryConfigs returns the DiscoveryConfig for each discovery ID.
+func (o *ProviderConfig) DiscoveryConfigs() map[string]discoveryapi.DiscoveryConfig {
+	return map[string]discoveryapi.DiscoveryConfig{
+		// opencontrolplane-gen:replace Foo=KIND
+		DiscoveryIDFoo: o.Spec.Foo,
+	}
 }

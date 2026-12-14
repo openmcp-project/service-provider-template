@@ -382,12 +382,23 @@ func (o *RunOptions) Run(ctx context.Context) error {
 			OnboardingCluster: onboardingCluster,
 			PlatformCluster:   o.PlatformCluster,
 			PodNamespace:      o.ProviderNamespace,
+			ProviderName:      o.ProviderName,
 		}).
 		AdvancedClusterAccessReconciler(clusterAccessReconciler).
 		MustBuild()
 	if err := spr.SetupWithManager(mgr, o.ProviderName); err != nil {
 		// opencontrolplane-gen:replace foo=PROVIDER_NAME
 		return fmt.Errorf("unable to setup the controller with the manager: %w", err)
+	}
+
+	// maintains the OCM Discovery objects used to resolve the selectable versions
+	providerConfigReconciler := &controller.ProviderConfigReconciler{
+		PlatformCluster:   o.PlatformCluster,
+		ProviderName:      o.ProviderName,
+		ProviderNamespace: o.ProviderNamespace,
+	}
+	if err := providerConfigReconciler.SetupWithManager(mgr); err != nil {
+		return fmt.Errorf("unable to setup the providerconfig controller with the manager: %w", err)
 	}
 
 	// opencontrolplane-gen:if WEBHOOK=true

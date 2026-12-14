@@ -3,6 +3,7 @@ package e2e
 
 import (
 	"context"
+	"strings"
 	"testing"
 	"time"
 
@@ -59,12 +60,16 @@ func TestServiceProvider(t *testing.T) {
 				api := &apiv1alpha1.Foo{}
 				api.SetName("test-controlplane")
 				api.SetNamespace("default")
+				api.Spec.Version = sampleVersion
 				if err := config.Client().Resources().Create(ctx, api); err != nil {
 					// opencontrolplane-gen:replace Foo=KIND
 					t.Errorf("failed to create Foo object: %v", err)
 				}
 				if err := wait.For(openmcpconditions.Match(api, config, "Ready", corev1.ConditionTrue)); err != nil {
 					t.Error(err)
+				}
+				if cond := meta.FindStatusCondition(api.Status.Conditions, "VersionResolved"); cond == nil || !strings.Contains(cond.Message, sampleChartURL) {
+					t.Errorf("expected VersionResolved message to contain %q, got %+v", sampleChartURL, cond)
 				}
 				return ctx
 			},

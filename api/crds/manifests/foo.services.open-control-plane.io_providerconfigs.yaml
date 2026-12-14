@@ -41,11 +41,120 @@ spec:
           spec:
             description: spec defines the desired state of ProviderConfig
             properties:
+              foo:
+                description: |-
+                  opencontrolplane-gen:replace Foo=KIND
+                  Foo configures how the components, resources and selectable versions of Foo are resolved.
+                  opencontrolplane-gen:replace Foo=KIND foo=KIND_LOWER
+                properties:
+                  componentMatchLabelKey:
+                    description: |-
+                      ComponentMatchLabelKey is the label key used to match a component by the value passed via WithComponentMatchLabelValue.
+                      When empty, a default key of the form <serviceProvider>.services.open-control-plane.io/component is used.
+                    type: string
+                  resourceConfig:
+                    additionalProperties:
+                      description: |-
+                        ResourceConfig describes how to match a single resource within a discovered component.
+                        Exactly one of its fields may be set. The chosen field determines which attribute is used to identify the resource.
+                      maxProperties: 1
+                      minProperties: 1
+                      properties:
+                        label:
+                          description: Label matches the resource by a label key/value
+                            pair.
+                          properties:
+                            key:
+                              description: Key is the name of the label to match.
+                              type: string
+                            value:
+                              description: Value is the value the label must have
+                                to be considered a match.
+                              type: string
+                          required:
+                          - key
+                          - value
+                          type: object
+                        name:
+                          description: Name matches the resource by its name.
+                          type: string
+                        resourceType:
+                          description: ResourceType matches the resource by its type.
+                          type: string
+                      type: object
+                    description: |-
+                      ResourceConfig maps a resource identifier to the rule used to match that resource.
+                      When no entry exists for an identifier, the identifier is matched against the resource type by default.
+                    type: object
+                  selectorConfig:
+                    description: |-
+                      SelectorConfig overrides the selectors used when creating the Discovery.
+                      They selector determine which components will be pulled into the Discovery.
+                    properties:
+                      componentSelector:
+                        description: |-
+                          ComponentSelector selects which OCM components the Discovery includes.
+                          If not set the selector will default to match a label of the form
+                          <serviceProvider>.services.open-control-plane.io/componentType: <discoveryID>
+                        properties:
+                          expression:
+                            description: |-
+                              Expression is a CEL expression evaluated for each element. It must
+                              evaluate to a boolean. An empty expression is a no-op.
+                            type: string
+                          matchIdentity:
+                            additionalProperties:
+                              type: string
+                            description: |-
+                              MatchIdentity matches elements whose identity contains all specified
+                              key-value pairs. Keys must be present even when compared against an
+                              empty value.
+                            type: object
+                          matchLabels:
+                            additionalProperties:
+                              type: string
+                            description: |-
+                              MatchLabels matches elements carrying labels with the specified string
+                              values. Non-string label values are matched via Expression only.
+                            type: object
+                        type: object
+                      resourceSelector:
+                        description: |-
+                          ResourceSelector selects which resources within those components the Discovery includes.
+                          Unlike ComponentSelector, it has no default, meaning all resources are included.
+                        properties:
+                          expression:
+                            description: |-
+                              Expression is a CEL expression evaluated for each element. It must
+                              evaluate to a boolean. An empty expression is a no-op.
+                            type: string
+                          matchIdentity:
+                            additionalProperties:
+                              type: string
+                            description: |-
+                              MatchIdentity matches elements whose identity contains all specified
+                              key-value pairs. Keys must be present even when compared against an
+                              empty value.
+                            type: object
+                          matchLabels:
+                            additionalProperties:
+                              type: string
+                            description: |-
+                              MatchLabels matches elements carrying labels with the specified string
+                              values. Non-string label values are matched via Expression only.
+                            type: object
+                        type: object
+                    type: object
+                type: object
               pollInterval:
                 default: 1m
                 description: foo is an example field of ProviderConfig. Edit providerconfig_types.go
                   to remove/update
                 format: duration
+                type: string
+              releasechannel:
+                description: BaseComponent is the name of the base component which
+                  aggregates the discoverable versions. Defaults to releasechannel.
                 type: string
             type: object
           status:

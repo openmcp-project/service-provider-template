@@ -19,7 +19,6 @@ package controller
 
 import (
 	"context"
-
 	"fmt"
 	"time"
 
@@ -35,6 +34,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
 	"github.com/openmcp-project/controller-utils/pkg/clusters"
+	"github.com/openmcp-project/extensibility-utils/pkg/discovery"
 	"github.com/openmcp-project/opencontrolplane-runtime/pkg/serviceprovider"
 	clusteraccess "github.com/openmcp-project/opencontrolplane-runtime/pkg/serviceprovider/clusteraccess"
 
@@ -53,14 +53,38 @@ type FooReconciler struct {
 	PlatformCluster *clusters.Cluster
 	// PodNamespace is the namespace where this controller is deployed in.
 	PodNamespace string
+	// ProviderName is the name of this service provider.
+	ProviderName string
 }
 
 // CreateOrUpdate is called on every add or update event
 // opencontrolplane-gen:replace Foo=KIND
-func (r *FooReconciler) CreateOrUpdate(ctx context.Context, svcobj *apiv1alpha1.Foo, _ *apiv1alpha1.ProviderConfig, clusters clusteraccess.ClusterContext) (ctrl.Result, error) {
+func (r *FooReconciler) CreateOrUpdate(ctx context.Context, svcobj *apiv1alpha1.Foo, pc *apiv1alpha1.ProviderConfig, clusters clusteraccess.ClusterContext) (ctrl.Result, error) {
 	// opencontrolplane-gen:if SAMPLECODE=true
 	l := logf.FromContext(ctx)
 	serviceprovider.StatusProgressing(svcobj, "Reconciling", "Reconcile in progress")
+	resolver, err := discovery.NewResolver(discovery.Config{
+		ServiceProvider:  r.ProviderName,
+		Namespace:        r.PodNamespace,
+		BaseComponent:    pc.BaseComponentName(),
+		DiscoveryConfigs: pc.DiscoveryConfigs(),
+	}, r.PlatformCluster)
+	if err != nil {
+		return ctrl.Result{}, err
+	}
+	// opencontrolplane-gen:replace Foo=KIND
+	chartURL, err := resolver.AccessURL(ctx, apiv1alpha1.DiscoveryIDFoo, discovery.TypeChart, svcobj.Spec.Version)
+	if err != nil {
+		serviceprovider.StatusProgressing(svcobj, "VersionResolutionFailed", err.Error())
+		return ctrl.Result{}, err
+	}
+	meta.SetStatusCondition(svcobj.GetConditions(), metav1.Condition{
+		Type:               "VersionResolved",
+		Status:             metav1.ConditionTrue,
+		ObservedGeneration: svcobj.GetGeneration(),
+		Reason:             "VersionResolved",
+		Message:            fmt.Sprintf("Resolved version %q to chart %q", svcobj.Spec.Version, chartURL),
+	})
 	managedObj := &apiextensionsv1.CustomResourceDefinition{
 		ObjectMeta: metav1.ObjectMeta{
 			Name: "foos.example.domain",
